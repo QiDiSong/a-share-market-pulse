@@ -1,22 +1,29 @@
 @echo off
 setlocal
-cd /d "%~dp0"
 title Market Pulse - Public Access
 
 echo.
 echo   Starting Cloudflare tunnel for the dashboard ...
-echo   This may take ~15 seconds. The public URL will be written to 公网地址.txt
 echo.
 
-start "" /min powershell.exe -NoProfile -ExecutionPolicy Bypass -File "%~dp0tunnel.ps1"
+set "VBS=%LOCALAPPDATA%\MarketPulse\tunnel.vbs"
+if not exist "%VBS%" (
+    echo   [ERROR] tunnel.vbs not found: %VBS%
+    echo   Please run 安装开机自启.bat once, or reinstall cloudflared.
+    pause
+    exit /b 1
+)
 
-timeout /t 18 >nul
+start "" /min wscript.exe "%VBS%"
+timeout /t 16 >nul
+
 if exist "%~dp0公网地址.txt" (
     echo   Current public address:
     echo.
     type "%~dp0公网地址.txt"
 ) else (
-    echo   URL file not ready yet, open 公网地址.txt in a few seconds.
+    echo   URL file not ready yet. The dashboard writes it on the next refresh.
+    echo   You can also check: %LOCALAPPDATA%\MarketPulse\tunnel.log
 )
 echo.
 pause

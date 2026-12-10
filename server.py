@@ -15,6 +15,7 @@ import json
 import math
 import mimetypes
 import os
+import re
 import shutil
 import socket
 import subprocess
@@ -55,6 +56,53 @@ def load_access_key() -> str:
 
 
 ACCESS_KEY = load_access_key()
+
+PUBLIC_URL_FILE = BASE_DIR / "公网地址.txt"
+TUNNEL_LOG = Path(os.environ.get("LOCALAPPDATA", str(BASE_DIR))) / "MarketPulse" / "tunnel.log"
+_tunnel_log_mtime = 0.0
+
+
+def sync_public_url() -> None:
+    """从 cloudflared 日志里取最新的公网地址，写进 公网地址.txt。
+
+    快速隧道的地址每次重启都会变，这里让地址文件自动跟着更新。
+    """
+    global _tunnel_log_mtime
+    try:
+        if not TUNNEL_LOG.exists():
+            return
+        mtime = TUNNEL_LOG.stat().st_mtime
+        if mtime == _tunnel_log_mtime:
+            return
+        _tunnel_log_mtime = mtime
+        text = TUNNEL_LOG.read_text(encoding="utf-8", errors="ignore")[-200_000:]
+        matches = re.findall(r"https://[a-z0-9-]+\.trycloudflare\.com", text)
+        if not matches:
+            return
+        url = matches[-1]
+        full = f"{url}/?k={ACCESS_KEY}" if ACCESS_KEY else f"{url}/"
+        if PUBLIC_URL_FILE.exists():
+            try:
+                if full in PUBLIC_URL_FILE.read_text(encoding="utf-8", errors="ignore"):
+                    return
+            except OSError:
+                pass
+        PUBLIC_URL_FILE.write_text(
+            "\n".join(
+                [
+                    f"更新于 {now_cst().strftime('%Y-%m-%d %H:%M:%S')}",
+                    "手机 / 外网访问地址：",
+                    full,
+                    "",
+                    "注意：这是 Cloudflare 快速隧道，隧道或电脑重启后地址会变，重新打开本文件即可看到新地址。",
+                    "本机直连：http://127.0.0.1:8765",
+                ]
+            )
+            + "\n",
+            encoding="utf-8",
+        )
+    except Exception:
+        pass
 
 CACHE_SECONDS = 4.2
 POOL_TTL_SECONDS = 25.0
@@ -916,6 +964,7 @@ _push2_cooldown_until = 0.0
 
 def build_dashboard() -> dict[str, Any]:
     global _push2_cooldown_until
+    sync_public_url()
     fetched_at = now_cst()
     # 指数与板块共用一次 ulist 请求；失败再退回分开请求。
     sector_error: str | None = None
