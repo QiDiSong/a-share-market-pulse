@@ -798,22 +798,20 @@ def dist_url() -> str:
     )
 
 
-# 把接口的 1% 明细合并成可读区间：(起始key, 结束key, 标签, 方向)
+# 把接口的 1% 明细合并成 2% 一档：(起始key, 结束key, 标签, 方向)
 DIST_BUCKETS = [
     (-11, -11, "≤−10%", "down"),
-    (-10, -8, "−10~−7%", "down"),
-    (-7, -6, "−7~−5%", "down"),
-    (-5, -4, "−5~−3%", "down"),
-    (-3, -3, "−3~−2%", "down"),
-    (-2, -2, "−2~−1%", "down"),
-    (-1, -1, "−1~0%", "down"),
+    (-10, -9, "−10~−8%", "down"),
+    (-8, -7, "−8~−6%", "down"),
+    (-6, -5, "−6~−4%", "down"),
+    (-4, -3, "−4~−2%", "down"),
+    (-2, -1, "−2~0%", "down"),
     (0, 0, "平盘", "flat"),
-    (1, 1, "0~1%", "up"),
-    (2, 2, "1~2%", "up"),
-    (3, 3, "2~3%", "up"),
-    (4, 5, "3~5%", "up"),
-    (6, 7, "5~7%", "up"),
-    (8, 10, "7~10%", "up"),
+    (1, 2, "0~2%", "up"),
+    (3, 4, "2~4%", "up"),
+    (5, 6, "4~6%", "up"),
+    (7, 8, "6~8%", "up"),
+    (9, 10, "8~10%", "up"),
     (11, 11, "≥10%", "up"),
 ]
 
@@ -854,15 +852,13 @@ def parse_distribution(payload: dict[str, Any]) -> dict[str, Any]:
         weighted += mid * count
     mean_pct = weighted / total
 
-    # 中位数：累计家数首次越过一半时所在的 1% 区间
+    # 中位数：按区间累计，首次越过一半时所在的桶
     running = 0
     median_label = "—"
-    for key in sorted(counts):
-        running += counts[key]
+    for bucket in buckets:
+        running += bucket["count"]
         if running >= total / 2:
-            median_label = "平盘" if key == 0 else (
-                f"≥10%" if key >= 11 else ("≤−10%" if key <= -11 else f"{key - 1}%~{key}%")
-            )
+            median_label = bucket["label"]
             break
 
     up_count = sum(c for k, c in counts.items() if k > 0)
