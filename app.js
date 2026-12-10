@@ -302,6 +302,26 @@
       'prevFullNote',
       num(t.prevFull) === null ? '上一交易日全天 —' : `上一交易日全天 ${amountShort(t.prevFull)}`
     );
+
+    // 量能增减卡：上一交易日全天 + 今日全天预期
+    setText('prevDayFull', num(t.prevFull) === null ? '—' : amountShort(t.prevFull));
+    setText(
+      'prevDaySplit',
+      num(t.prevFullSh) === null && num(t.prevFullSz) === null
+        ? '沪 — · 深 —'
+        : `沪 ${amountShort(t.prevFullSh)} · 深 ${amountShort(t.prevFullSz)}`
+    );
+    setText('forecastFull', num(t.expectedFull) === null ? '—' : amountShort(t.expectedFull));
+    const forecastPctEl = $('forecastPct');
+    if (forecastPctEl) {
+      const pace = num(t.expectedPace);
+      const vsPrev = num(t.expectedPctVsPrevFull);
+      forecastPctEl.textContent =
+        num(t.expectedFull) === null
+          ? '按当前节奏推算'
+          : `较昨日${vsPrev === null ? ' —' : fmtSignedPct(vsPrev, 1)}${pace === null ? '' : ` · 已完成昨日 ${nf1.format(pace)}%`}`;
+      setTrend(forecastPctEl, vsPrev);
+    }
   }
 
   function renderDelta(data) {
@@ -407,11 +427,6 @@
       szDeltaPctEl.textContent = fmtSignedPct(szDeltaPct, 1);
       setTrend(szDeltaPctEl, szDeltaPct);
     }
-
-    setText('prevFullDate', data.prevTradeDateLabel || '—');
-    setText('prevFull', num(t.prevFull) === null ? '—' : fmtInt(t.prevFull / 1e8));
-    setText('prevFullSh', amountYi(t.prevFullSh));
-    setText('prevFullSz', amountYi(t.prevFullSz));
 
     setText('legendToday', shortDate(data.tradeDate));
     setText('legendPrev', shortDate(data.prevTradeDate));

@@ -1954,7 +1954,11 @@ body[data-paused="true"] .btn-pause {
 
 .structure-rows {
   display: flex;
+  flex: 1 1 auto;
   flex-direction: column;
+  justify-content: center;
+  gap: 10px;
+  padding: 10px 0;
 }
 
 .structure-row {
@@ -1992,7 +1996,8 @@ body[data-paused="true"] .btn-pause {
 
 .structure-compare {
   padding: 12px 0 12px;
-  margin-top: 4px;
+  margin-top: auto;
+  margin-bottom: -2px;
   background: rgba(255, 255, 255, 0.018);
   border-top: 1px solid var(--line);
 }
@@ -2097,6 +2102,70 @@ body[data-paused="true"] .btn-pause {
 .previous-split b {
   font-weight: 400;
   color: var(--text-2);
+}
+
+/* ---------- 量能增减：昨日全天 + 今日预期 ---------- */
+
+.delta-foot {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  gap: 14px;
+  padding-top: 12px;
+  margin-top: 14px;
+  border-top: 1px solid var(--line);
+}
+
+.delta-foot-item {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  min-width: 0;
+}
+
+.delta-foot-item + .delta-foot-item {
+  padding-left: 14px;
+  border-left: 1px solid var(--line);
+}
+
+.delta-foot-item > span {
+  display: flex;
+  gap: 6px;
+  align-items: baseline;
+  font-size: 8px;
+  color: var(--faint);
+  white-space: nowrap;
+}
+
+.delta-foot-item > span i {
+  font-size: 7px;
+  font-style: normal;
+  color: var(--faint);
+  opacity: 0.75;
+}
+
+.delta-foot-item b {
+  overflow: hidden;
+  font-family: var(--num);
+  font-size: 17px;
+  font-weight: 500;
+  line-height: 1.1;
+  color: var(--text-2);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.delta-foot-item.is-forecast b {
+  color: var(--gold);
+}
+
+.delta-foot-item em {
+  overflow: hidden;
+  font-family: var(--num);
+  font-size: 8px;
+  font-style: normal;
+  color: var(--faint);
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 
 /* ---------- 涨跌分布 ---------- */

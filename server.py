@@ -774,6 +774,9 @@ def partial_payload(
             "prevFullSh": None,
             "prevFullSz": None,
             "previousComplete": False,
+            "expectedFull": None,
+            "expectedPctVsPrevFull": None,
+            "expectedPace": None,
             "asOf": fetched_at.strftime("%H:%M"),
         },
         "series": {
@@ -1093,6 +1096,15 @@ def build_dashboard() -> dict[str, Any]:
         turnover_delta = current_total - latest_prev
         turnover_delta_pct = turnover_delta / latest_prev * 100
 
+    # 今日全天预期：用昨日同一分钟的完成度做等比外推，
+    # 比单纯按时间线性外推更贴近 A 股 U 型量能节奏。
+    expected_full = None
+    pace_ratio = None
+    if prev_full_total and latest_prev and latest_prev > 0:
+        pace_ratio = latest_prev / prev_full_total
+        if 0.05 <= pace_ratio <= 1.0:
+            expected_full = current_total / pace_ratio
+
     index_curve: list[float | None] = []
     index_pct_curve: list[float | None] = []
     prev_index_curve: list[float | None] = []
@@ -1265,6 +1277,14 @@ def build_dashboard() -> dict[str, Any]:
                 prev_sz_curve.get(max(prev_sz_curve), 0.0) if prev_sz_curve else None
             ),
             "previousComplete": previous_complete,
+            # 按「昨日同分钟完成度」推算今日全天成交额
+            "expectedFull": expected_full,
+            "expectedPctVsPrevFull": (
+                round((expected_full / prev_full_total - 1) * 100, 1)
+                if expected_full and prev_full_total
+                else None
+            ),
+            "expectedPace": round(pace_ratio * 100, 1) if pace_ratio else None,
             "asOf": latest_minute,
         },
         "series": {

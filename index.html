@@ -312,6 +312,19 @@
             <div class="chart-tip" id="deltaTip"></div>
             <div class="chart-empty"><span class="chart-loader" aria-hidden="true"></span>正在计算量能变化</div>
           </div>
+
+          <div class="delta-foot">
+            <div class="delta-foot-item">
+              <span>上一交易日全天</span>
+              <b id="prevDayFull">—</b>
+              <em id="prevDaySplit">沪 — · 深 —</em>
+            </div>
+            <div class="delta-foot-item is-forecast">
+              <span>今日预期全天 <i>按当前节奏推算</i></span>
+              <b id="forecastFull">—</b>
+              <em id="forecastPct">—</em>
+            </div>
+          </div>
         </article>
       </section>
 
@@ -421,18 +434,6 @@
               <span><i class="legend-dot sz"></i>深市</span>
               <b id="structSzDelta">—</b>
               <em id="structSzDeltaPct">—</em>
-            </div>
-          </div>
-
-          <div class="previous-day">
-            <div class="previous-head">
-              <span>上一交易日全天</span>
-              <em id="prevFullDate">—</em>
-            </div>
-            <div class="previous-total"><strong id="prevFull">—</strong><small>亿元</small></div>
-            <div class="previous-split">
-              <span>沪 <b id="prevFullSh">—</b></span>
-              <span>深 <b id="prevFullSz">—</b></span>
             </div>
           </div>
         </article>
