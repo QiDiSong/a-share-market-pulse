@@ -1452,6 +1452,10 @@ class Handler(BaseHTTPRequestHandler):
     # ---- 公网访问口令：仅对经 Cloudflare 隧道的请求生效 ----
 
     def _is_tunneled(self) -> bool:
+        # Cloudflare 会带 CF-Connecting-IP；localhost.run 等只保留公网 Host。
+        host = (self.headers.get("Host") or "").split(":")[0].lower()
+        if host and host not in ("127.0.0.1", "localhost", "0.0.0.0"):
+            return True
         return bool(
             self.headers.get("CF-Connecting-IP")
             or self.headers.get("CF-Ray")
